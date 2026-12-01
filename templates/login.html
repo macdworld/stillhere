@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StillHere — Sign in</title>
+<style>{{.CSS}}</style>
+</head>
+<body>
+<main>
+<h1>StillHere</h1>
+<p class="muted">Sign in to manage your check-ins, contacts and handover notes.</p>
+<div class="card">
+{{if .Error}}<div class="error">{{.Error}}</div>{{end}}
+<form method="post" action="/login">
+<label for="username">Username</label>
+<input type="text" id="username" name="username" required autocomplete="username">
+<label for="password">Password</label>
+<input type="password" id="password" name="password" required autocomplete="current-password">
+<p><button type="submit">Sign in</button></p>
+</form>
+</div>
+<footer>StillHere — open source, MIT licensed.</footer>
+</main>
+</body>
+</html>

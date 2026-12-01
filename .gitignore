@@ -1,0 +1,14 @@
+# Build output
+/stillhere
+/stillhere.exe
+
+# Runtime data (SQLite database, contains your contacts and encrypted notes)
+/data/
+
+# Local env files (may contain SMTP credentials)
+.env
+.env.*
+!.env.example
+
+# Go module cache leftovers
+/vendor/

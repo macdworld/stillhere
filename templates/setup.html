@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StillHere — First-run setup</title>
+<style>{{.CSS}}</style>
+</head>
+<body>
+<main>
+<h1>StillHere</h1>
+<p class="muted">A dead man's switch: check in regularly, or your trusted contacts receive your handover notes.</p>
+<div class="card">
+<h2 style="margin-top:0">First-run setup</h2>
+{{if .Error}}<div class="error">{{.Error}}</div>{{end}}
+<form method="post" action="/setup">
+<label for="username">Admin username</label>
+<input type="text" id="username" name="username" required autocomplete="username">
+<label for="password">Admin password (at least 8 characters)</label>
+<input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+<label for="owner_email">Your email (for check-in reminders)</label>
+<input type="email" id="owner_email" name="owner_email" placeholder="you@example.com">
+<label for="interval_days">Check-in interval (days)</label>
+<input type="number" id="interval_days" name="interval_days" value="7" min="1" max="365">
+<p><button type="submit">Create admin account</button></p>
+</form>
+<p class="muted">The password is stored bcrypt-hashed. There is no password reset: if you lose it, delete <code>data/stillhere.db</code> and set up again (this also deletes your contacts and notes).</p>
+</div>
+<footer>StillHere — open source, MIT licensed.</footer>
+</main>
+</body>
+</html>

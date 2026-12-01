@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StillHere — Decrypt a handover note</title>
+<style>{{.CSS}}</style>
+</head>
+<body>
+<main>
+<h1>Decrypt a handover note</h1>
+<p class="muted">Paste an encrypted bundle from a StillHere handover email and enter the passphrase the owner gave you. Decryption happens entirely in this browser — nothing is uploaded to any server.</p>
+<div class="card">
+<label for="bundle">Encrypted bundle (JSON)</label>
+<textarea id="bundle" placeholder='{"v":1,"kdf":"PBKDF2-SHA256","iter":100000,"salt":"...","iv":"...","data":"..."}'></textarea>
+<label for="passphrase">Passphrase</label>
+<input type="password" id="passphrase" autocomplete="off">
+<p><button type="button" onclick="decrypt()">Decrypt</button></p>
+<p id="decrypt-error" class="error" style="display:none"></p>
+<div id="result" style="display:none">
+<h2>Decrypted note</h2>
+<pre id="plaintext" style="white-space:pre-wrap; background:#f6f7f9; padding:1rem; border-radius:6px;"></pre>
+</div>
+</div>
+<footer>StillHere — open source, MIT licensed.</footer>
+</main>
+<script>
+function b64decode(s) {
+  const bin = atob(s);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+async function decrypt() {
+  const err = document.getElementById("decrypt-error");
+  const result = document.getElementById("result");
+  err.style.display = "none";
+  result.style.display = "none";
+  let bundle;
+  try {
+    bundle = JSON.parse(document.getElementById("bundle").value);
+  } catch (e) {
+    err.textContent = "The bundle is not valid JSON.";
+    err.style.display = "block";
+    return;
+  }
+  const pass = document.getElementById("passphrase").value;
+  if (!pass) {
+    err.textContent = "Enter the passphrase.";
+    err.style.display = "block";
+    return;
+  }
+  try {
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64decode(bundle.salt), iterations: bundle.iter || 100000, hash: "SHA-256" },
+      keyMaterial, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64decode(bundle.iv) }, key, b64decode(bundle.data));
+    document.getElementById("plaintext").textContent = new TextDecoder().decode(pt);
+    result.style.display = "block";
+  } catch (e) {
+    err.textContent = "Decryption failed. Wrong passphrase, or the bundle was damaged.";
+    err.style.display = "block";
+  }
+}
+</script>
+</body>
+</html>
