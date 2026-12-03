@@ -53,6 +53,10 @@
 <input type="email" id="owner_email" name="owner_email" value="{{.OwnerEmail}}" placeholder="you@example.com">
 <p><button type="submit">Save settings</button></p>
 </form>
+<form method="post" action="/api/test-mail">
+<input type="hidden" name="csrf_token" value="{{.CSRF}}">
+<p><button type="submit" class="secondary">Send test email</button> <span class="muted">Sends a test email to your address above.</span></p>
+</form>
 <p class="muted">Warnings are sent 3 days and 1 day before the deadline. If the deadline passes with no check-in, the handover is triggered once.</p>
 </div>
 

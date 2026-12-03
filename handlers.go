@@ -32,6 +32,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /api/notes/delete", requireAuth(a.store, a.handleNoteDelete))
 	mux.HandleFunc("POST /api/checkin", requireAuth(a.store, a.handleCheckinButton))
 	mux.HandleFunc("POST /api/checkin-token/regenerate", requireAuth(a.store, a.handleCheckinTokenRegen))
+	mux.HandleFunc("POST /api/test-mail", requireAuth(a.store, a.handleTestMail))
 	mux.HandleFunc("GET /checkin/{token}", a.handleCheckinURL)
 	mux.HandleFunc("GET /decrypt", a.handleDecryptGet)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -289,6 +290,29 @@ func (a *app) handleCheckinTokenRegen(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = a.store.SetCheckinToken(token)
 	http.Redirect(w, r, "/dashboard?notice=Check-in+link+regenerated", http.StatusSeeOther)
+}
+
+// handleTestMail sends a test email to the owner address, so delivery can
+// be verified end to end without waiting for a scheduled reminder.
+func (a *app) handleTestMail(w http.ResponseWriter, r *http.Request) {
+	if !checkCSRF(w, r) {
+		return
+	}
+	ownerEmail, _ := a.store.GetOwnerEmail()
+	if ownerEmail == "" {
+		http.Redirect(w, r, "/dashboard?notice=Set+your+email+in+Settings+first", http.StatusSeeOther)
+		return
+	}
+	if !a.mailer.Enabled {
+		http.Redirect(w, r, "/dashboard?notice=Email+is+not+configured", http.StatusSeeOther)
+		return
+	}
+	if err := a.mailer.Send(ownerEmail, "[StillHere] Test email", "This is a test email from StillHere. If you received this, email delivery works."); err != nil {
+		log.Printf("test email failed: %v", err)
+		http.Redirect(w, r, "/dashboard?notice=Test+email+failed,+see+server+log", http.StatusSeeOther)
+		return
+	}
+	http.Redirect(w, r, "/dashboard?notice=Test+email+sent", http.StatusSeeOther)
 }
 
 // handleCheckinURL records a check-in from the secret link. The token is a

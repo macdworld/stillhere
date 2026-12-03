@@ -80,7 +80,8 @@ build needs no cgo.
 | `PORT`      | `8080`                  | HTTP port |
 | `DATA_DIR`  | `./data`                | Directory for `stillhere.db` |
 | `BASE_URL`  | `http://localhost:PORT` | Public URL used in emails and on the dashboard |
-| `SMTP_HOST` | (unset)                 | SMTP server. If unset, email actions are logged to stdout instead of sent |
+| `BREVO_API_KEY` | (unset)           | Brevo API key. When set, email is sent through Brevo's HTTPS API (`api.brevo.com`) instead of SMTP — use this on hosts where outbound SMTP ports are blocked |
+| `SMTP_HOST` | (unset)                 | SMTP server. Used only when `BREVO_API_KEY` is unset. If neither is set, email actions are logged to stdout instead of sent |
 | `SMTP_PORT` | `587`                   | SMTP port |
 | `SMTP_USER` | (unset)                 | SMTP username |
 | `SMTP_PASS` | (unset)                 | SMTP password |

@@ -30,10 +30,13 @@ func main() {
 	_ = store.DeleteExpiredSessions()
 
 	mailer := MailerFromEnv()
-	if mailer.Enabled {
+	switch {
+	case mailer.APIKey != "":
+		log.Printf("email enabled via Brevo API (api.brevo.com)")
+	case mailer.Enabled:
 		log.Printf("email enabled via %s:%d", mailer.Host, mailer.Port)
-	} else {
-		log.Printf("email not configured (set SMTP_HOST to enable); email actions will be logged instead")
+	default:
+		log.Printf("email not configured (set BREVO_API_KEY or SMTP_HOST to enable); email actions will be logged instead")
 	}
 
 	a := &app{store: store, mailer: mailer, baseURL: baseURL}
